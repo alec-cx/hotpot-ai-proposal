@@ -1,0 +1,5 @@
+pandas==2.3.3
+numpy==2.5.4
+pyyaml==6.0.3
+lightgbm==4.7.0
+scikit-learn==1.9.1

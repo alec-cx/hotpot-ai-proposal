@@ -1,0 +1,119 @@
+{
+  "name": "火鍋｜每月 1 號推播月報與分店比較",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 1 * *"
+            }
+          ]
+        }
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000001",
+      "name": "每月 1 號 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 總部每月只收 1 則分店比較，點下方按鈕再看各店月報；to 換成總部（或老闆）的 LINE userId\nreturn [{ json: { url: 'https://YOUR-API-HOST/line/chain-flex?brand=' + encodeURIComponent('鍋霸'), to: 'U_REPLACE_HQ' } }];"
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000002",
+      "name": "月報推播對象",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000003",
+      "name": "產生月報卡片",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        100
+      ],
+      "notes": "憑證：Header Auth，Name = X-API-Key，Value = API 服務的 TOOLS_API_KEY"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $('月報推播對象').item.json.to, messages: $json.messages }) }}",
+        "options": {}
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000004",
+      "name": "LINE 推播",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        100
+      ],
+      "notes": "憑證：Header Auth，Name = Authorization，Value = Bearer <LINE Channel access token>"
+    }
+  ],
+  "connections": {
+    "每月 1 號 09:00": {
+      "main": [
+        [
+          {
+            "node": "月報推播對象",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "月報推播對象": {
+      "main": [
+        [
+          {
+            "node": "產生月報卡片",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "產生月報卡片": {
+      "main": [
+        [
+          {
+            "node": "LINE 推播",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Taipei",
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

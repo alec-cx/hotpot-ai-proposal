@@ -1,0 +1,5 @@
+# 執行後產生的資料與結果
+叫貨預測/data/output/
+叫貨預測/output/
+__pycache__/
+.venv/

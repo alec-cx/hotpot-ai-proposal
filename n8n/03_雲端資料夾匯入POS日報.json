@@ -1,0 +1,167 @@
+{
+  "name": "火鍋｜雲端資料夾有新的 POS 日報就自動更新",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 15,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_FOLDER_ID"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "id": "a3f0c001-0000-4000-8000-000000000001",
+      "name": "雲端資料夾有新檔案",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "憑證：Google Drive OAuth2。資料夾 ID 換成店家共用的「POS 日報」資料夾"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 哪個資料夾是哪家店：一家店一個資料夾，資料夾 ID 對到店家代號（data/stores.yaml）\nconst FOLDER_TO_STORE = { 'REPLACE_FOLDER_ID': 'c01' };\n// 收結果通知的人（店長的 LINE userId）\nconst NOTIFY = { c01: 'U_REPLACE_OWNER' };\n\nconst out = [];\nfor (const item of $input.all()) {\n  const f = item.json;\n  if (!/\\.(csv|xlsx|xls)$/i.test(f.name || '')) continue;  // 只處理 POS 匯出的 CSV、Excel\n  const store = FOLDER_TO_STORE[(f.parents || [])[0]] || 'c01';\n  out.push({ json: { id: f.id, name: f.name, store, to: NOTIFY[store] } });\n}\nreturn out;"
+      },
+      "id": "a3f0c001-0000-4000-8000-000000000002",
+      "name": "判斷是哪家店",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {
+          "fileName": "={{ $json.name }}"
+        }
+      },
+      "id": "a3f0c001-0000-4000-8000-000000000003",
+      "name": "下載檔案",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "憑證：同一組 Google Drive OAuth2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://YOUR-API-HOST/upload/pos?store={{ $('判斷是哪家店').item.json.store }}&filename={{ encodeURIComponent($('判斷是哪家店').item.json.name) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a3f0c001-0000-4000-8000-000000000004",
+      "name": "送到系統更新資料",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "憑證：Header Auth，Name = X-API-Key，Value = API 服務的 TOOLS_API_KEY。讀不懂的檔案也會回 200，訊息裡寫原因"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $('判斷是哪家店').item.json.to, messages: $json.messages }) }}",
+        "options": {}
+      },
+      "id": "a3f0c001-0000-4000-8000-000000000005",
+      "name": "LINE 通知店長結果",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "憑證：Header Auth，Name = Authorization，Value = Bearer <LINE Channel access token>"
+    }
+  ],
+  "connections": {
+    "雲端資料夾有新檔案": {
+      "main": [
+        [
+          {
+            "node": "判斷是哪家店",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "判斷是哪家店": {
+      "main": [
+        [
+          {
+            "node": "下載檔案",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "下載檔案": {
+      "main": [
+        [
+          {
+            "node": "送到系統更新資料",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "送到系統更新資料": {
+      "main": [
+        [
+          {
+            "node": "LINE 通知店長結果",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Taipei",
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,15 @@
+# ============================================================
+# Demo 店家：每家店 = config_hotpot.yaml 再套上這裡的差異
+# scale：來客基準、座位、翻桌上限的倍數（1.0 = config_hotpot.yaml 的 120 席）
+# events：Demo 用，某個星期幾（1＝週一）＋餐期從 start 起客數乘上 factor，讓月報抓得到慢性下滑
+# 換店只要在這裡加一筆，然後 python -m data.generate <店代號> && python pipeline.py <店代號>
+# ============================================================
+c01: {brand: 鍋霸, store_name: 鍋霸 台北南京店, city: 台北, seed: 201, scale: 1.25}
+c02: {brand: 鍋霸, store_name: 鍋霸 板橋府中店, city: 新北, seed: 202, scale: 1.10}
+c03: {brand: 鍋霸, store_name: 鍋霸 中壢中原店, city: 桃園, seed: 203, scale: 0.95,
+      events: [{weekday: 2, meal: 晚餐, start: "2026-10-01", factor: 0.72}]}   # Demo：週二晚餐開始下滑
+c04: {brand: 鍋霸, store_name: 鍋霸 台中逢甲店, city: 台中, seed: 204, scale: 1.15}
+c05: {brand: 鍋霸, store_name: 鍋霸 台中北屯店, city: 台中, seed: 205, scale: 0.85,
+      events: [{weekday: 6, meal: 午餐, start: "2026-10-03", factor: 0.75},
+               {weekday: 7, meal: 午餐, start: "2026-10-04", factor: 0.80}]}   # Demo：週末午餐流失
+c06: {brand: 鍋霸, store_name: 鍋霸 嘉義文化店, city: 嘉義, seed: 206, scale: 0.75}

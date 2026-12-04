@@ -1,0 +1,162 @@
+# ============================================================
+# 虛擬火鍋店參數（單點鍋物＋自助吧）
+# 這裡的數字都是自訂的模擬參數，題目公布後照店家實際規模改。
+# 重新產生資料：python -m data.generate
+# ============================================================
+store_name: 暖鍋物語（虛擬）
+seed: 42
+start_date: "2024-11-01"
+end_date: "2026-10-31"
+forecast_days: 14            # 行事曆多產生 14 天，當作「氣象預報」給預測用
+temp_mean: 23.5
+
+weather:
+  typhoon_per_year: 2
+  cold_fronts_per_winter: 9  # 11–3 月
+  cold_front_days: [2, 4]
+  cold_front_drop: [4, 7]    # 降溫幅度 °C
+  forced_cold_fronts:        # Demo 用：預測週內安排一波寒流
+    - {start: "2026-11-04", days: 3, drop: 7}
+  rain_prob: 0.30
+  rain_prob_plum: 0.50       # 5–6 月梅雨
+  rain_mean_mm: 12
+  heavy_rain_mm: 50
+
+store:
+  seats: 120
+  capacity: {午餐: 240, 晚餐: 360}   # 座位 × 翻桌上限
+  bar_fee: 129                       # 自助吧每人收費
+
+covers:
+  base:                      # 週一 ~ 週日的基準來客數；國定假日比照週六
+    午餐: [75, 75, 80, 80, 100, 185, 180]
+    晚餐: [130, 130, 135, 140, 205, 275, 255]
+  holiday_factor: 1.05
+  temp_beta: 0.03            # 每低 1°C 來客約 +3%
+  cold_front: 1.12
+  light_rain: 0.96           # ≥ 5 mm
+  heavy_rain: 0.82
+  typhoon: 0.40
+  payday: 1.05               # 每月 5–9 日
+  promo: 1.12
+  noise_sigma: 0.08
+
+promo: {per_year: 8, days: [3, 5]}
+
+reservations:
+  share: 0.40                # 訂位佔來客比例
+  status: {到店: 0.87, 取消: 0.05, 未到: 0.08}
+  party_sizes: [2, 3, 4, 5, 6, 8]
+  party_probs: [0.30, 0.15, 0.30, 0.10, 0.10, 0.05]
+  max_lead_days: 14
+  lead_decay: 3.5            # 越接近用餐日訂位越多
+
+private_party:               # 尾牙、包場：提前一週以上訂
+  season: ["12-10", "02-10"]
+  prob_season: 0.30          # 尾牙季每個晚餐的機率
+  prob_other: 0.04
+  prob_lunch: 0.02
+  size: [30, 60]
+  lead_days: [7, 30]
+
+mains_per_cover: 1.4
+
+# ---------- 供應商 ----------
+# delivery_weekdays：0=週一 … 6=週日；min_order：單次最低訂購金額（元）
+suppliers:
+  - {supplier_id: S1, name: 青田蔬果, lead_time_days: 1, delivery_weekdays: [0, 1, 2, 3, 4, 5, 6], min_order: 800}
+  - {supplier_id: S2, name: 永豐肉品, lead_time_days: 2, delivery_weekdays: [0, 1, 2, 3, 4, 5], min_order: 3000}
+  - {supplier_id: S3, name: 海港水產, lead_time_days: 1, delivery_weekdays: [1, 2, 3, 4, 5, 6], min_order: 2000}
+  - {supplier_id: S4, name: 北海冷凍, lead_time_days: 2, delivery_weekdays: [1, 4], min_order: 2500}
+  - {supplier_id: S5, name: 大同食品行, lead_time_days: 2, delivery_weekdays: [0, 3], min_order: 1500}
+
+# ---------- 食材 ----------
+ingredients:
+  - {ingredient_id: I01, name: 麻辣醬,  category: 湯底,   unit: kg, unit_cost: 180, shelf_life_days: 60,  pack_size: 1,   supplier_id: S5}
+  - {ingredient_id: I02, name: 昆布,    category: 湯底,   unit: kg, unit_cost: 600, shelf_life_days: 180, pack_size: 0.5, supplier_id: S5}
+  - {ingredient_id: I03, name: 鮮奶,    category: 湯底,   unit: L,  unit_cost: 75,  shelf_life_days: 7,   pack_size: 2,   supplier_id: S1}
+  - {ingredient_id: I04, name: 牛番茄,  category: 湯底,   unit: kg, unit_cost: 60,  shelf_life_days: 5,   pack_size: 2,   supplier_id: S1}
+  - {ingredient_id: I05, name: 酸白菜,  category: 湯底,   unit: kg, unit_cost: 90,  shelf_life_days: 30,  pack_size: 2,   supplier_id: S5}
+  - {ingredient_id: I06, name: 藥膳包,  category: 湯底,   unit: 包, unit_cost: 25,  shelf_life_days: 180, pack_size: 10,  supplier_id: S5}
+  - {ingredient_id: I07, name: 牛五花,  category: 肉品,   unit: kg, unit_cost: 420, shelf_life_days: 3,   pack_size: 1,   supplier_id: S2}
+  - {ingredient_id: I08, name: 雪花牛,  category: 肉品,   unit: kg, unit_cost: 780, shelf_life_days: 3,   pack_size: 1,   supplier_id: S2}
+  - {ingredient_id: I09, name: 梅花豬,  category: 肉品,   unit: kg, unit_cost: 260, shelf_life_days: 3,   pack_size: 1,   supplier_id: S2}
+  - {ingredient_id: I10, name: 豬五花,  category: 肉品,   unit: kg, unit_cost: 240, shelf_life_days: 3,   pack_size: 1,   supplier_id: S2}
+  - {ingredient_id: I11, name: 羊肉片,  category: 肉品,   unit: kg, unit_cost: 480, shelf_life_days: 3,   pack_size: 1,   supplier_id: S2}
+  - {ingredient_id: I12, name: 雞腿肉,  category: 肉品,   unit: kg, unit_cost: 180, shelf_life_days: 3,   pack_size: 1,   supplier_id: S2}
+  - {ingredient_id: I13, name: 白蝦,    category: 海鮮,   unit: kg, unit_cost: 380, shelf_life_days: 2,   pack_size: 1,   supplier_id: S3}
+  - {ingredient_id: I14, name: 蛤蜊,    category: 海鮮,   unit: kg, unit_cost: 160, shelf_life_days: 2,   pack_size: 1,   supplier_id: S3}
+  - {ingredient_id: I15, name: 鯛魚片,  category: 海鮮,   unit: kg, unit_cost: 300, shelf_life_days: 2,   pack_size: 1,   supplier_id: S3}
+  - {ingredient_id: I16, name: 花枝,    category: 海鮮,   unit: kg, unit_cost: 340, shelf_life_days: 2,   pack_size: 1,   supplier_id: S3}
+  - {ingredient_id: I17, name: 高麗菜,  category: 蔬菜,   unit: kg, unit_cost: 35,  shelf_life_days: 2,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I18, name: 大白菜,  category: 蔬菜,   unit: kg, unit_cost: 30,  shelf_life_days: 2,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I19, name: 茼蒿,    category: 蔬菜,   unit: kg, unit_cost: 120, shelf_life_days: 2,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I20, name: 青江菜,  category: 蔬菜,   unit: kg, unit_cost: 50,  shelf_life_days: 2,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I21, name: 金針菇,  category: 菇類,   unit: kg, unit_cost: 70,  shelf_life_days: 4,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I22, name: 香菇,    category: 菇類,   unit: kg, unit_cost: 220, shelf_life_days: 4,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I23, name: 杏鮑菇,  category: 菇類,   unit: kg, unit_cost: 110, shelf_life_days: 4,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I24, name: 玉米,    category: 蔬菜,   unit: kg, unit_cost: 45,  shelf_life_days: 5,   pack_size: 2,   supplier_id: S1}
+  - {ingredient_id: I25, name: 魚餃,    category: 火鍋料, unit: kg, unit_cost: 150, shelf_life_days: 90,  pack_size: 3,   supplier_id: S4}
+  - {ingredient_id: I26, name: 蛋餃,    category: 火鍋料, unit: kg, unit_cost: 160, shelf_life_days: 90,  pack_size: 3,   supplier_id: S4}
+  - {ingredient_id: I27, name: 貢丸,    category: 火鍋料, unit: kg, unit_cost: 170, shelf_life_days: 90,  pack_size: 3,   supplier_id: S4}
+  - {ingredient_id: I28, name: 蟹肉棒,  category: 火鍋料, unit: kg, unit_cost: 140, shelf_life_days: 90,  pack_size: 3,   supplier_id: S4}
+  - {ingredient_id: I29, name: 魚板,    category: 火鍋料, unit: kg, unit_cost: 130, shelf_life_days: 90,  pack_size: 3,   supplier_id: S4}
+  - {ingredient_id: I30, name: 甜不辣,  category: 火鍋料, unit: kg, unit_cost: 110, shelf_life_days: 90,  pack_size: 3,   supplier_id: S4}
+  - {ingredient_id: I31, name: 板豆腐,  category: 豆製品, unit: kg, unit_cost: 45,  shelf_life_days: 4,   pack_size: 2,   supplier_id: S1}
+  - {ingredient_id: I32, name: 凍豆腐,  category: 豆製品, unit: kg, unit_cost: 60,  shelf_life_days: 90,  pack_size: 2,   supplier_id: S4}
+  - {ingredient_id: I33, name: 豆皮,    category: 豆製品, unit: kg, unit_cost: 200, shelf_life_days: 5,   pack_size: 1,   supplier_id: S1}
+  - {ingredient_id: I34, name: 王子麵,  category: 麵類,   unit: 包, unit_cost: 6,   shelf_life_days: 180, pack_size: 40,  supplier_id: S5}
+  - {ingredient_id: I35, name: 冬粉,    category: 麵類,   unit: kg, unit_cost: 120, shelf_life_days: 180, pack_size: 1,   supplier_id: S5}
+  - {ingredient_id: I36, name: 烏龍麵,  category: 麵類,   unit: kg, unit_cost: 55,  shelf_life_days: 30,  pack_size: 3,   supplier_id: S5}
+
+# ---------- 菜單與配方 ----------
+# 鍋底／主餐：share＝基準點選比例；temp_beta＝每升 1°C 比例變化（負值＝天冷點得多）
+# 自助吧：per_cover＝每人取用份數；weekend＝假日倍數；bom＝每份用多少食材
+items:
+  - {item_id: B01, name: 麻辣鍋,     type: 鍋底, price: 150, share: 0.25, temp_beta: -0.030, bom: {I01: 0.08}}
+  - {item_id: B02, name: 昆布鍋,     type: 鍋底, price: 100, share: 0.18, temp_beta: 0.020,  bom: {I02: 0.01}}
+  - {item_id: B03, name: 牛奶鍋,     type: 鍋底, price: 150, share: 0.12, temp_beta: 0.0,    bom: {I03: 0.3}}
+  - {item_id: B04, name: 番茄鍋,     type: 鍋底, price: 130, share: 0.17, temp_beta: 0.020,  bom: {I04: 0.2}}
+  - {item_id: B05, name: 酸白菜鍋,   type: 鍋底, price: 130, share: 0.16, temp_beta: -0.015, bom: {I05: 0.15}}
+  - {item_id: B06, name: 藥膳鍋,     type: 鍋底, price: 150, share: 0.12, temp_beta: -0.030, bom: {I06: 1}}
+  - {item_id: M01, name: 牛五花,     type: 主餐, price: 260, share: 0.20, temp_beta: 0.0,    bom: {I07: 0.15}}
+  - {item_id: M02, name: 雪花牛,     type: 主餐, price: 420, share: 0.10, temp_beta: 0.0,    bom: {I08: 0.15}}
+  - {item_id: M03, name: 梅花豬,     type: 主餐, price: 220, share: 0.15, temp_beta: 0.0,    bom: {I09: 0.15}}
+  - {item_id: M04, name: 豬五花,     type: 主餐, price: 200, share: 0.10, temp_beta: 0.0,    bom: {I10: 0.15}}
+  - {item_id: M05, name: 羊肉片,     type: 主餐, price: 280, share: 0.08, temp_beta: -0.040, bom: {I11: 0.15}}
+  - {item_id: M06, name: 雞腿肉,     type: 主餐, price: 180, share: 0.08, temp_beta: 0.0,    bom: {I12: 0.18}}
+  - {item_id: M07, name: 鮮蝦盤,     type: 主餐, price: 260, share: 0.08, temp_beta: 0.010,  bom: {I13: 0.18}}
+  - {item_id: M08, name: 蛤蜊盤,     type: 主餐, price: 160, share: 0.06, temp_beta: 0.0,    bom: {I14: 0.25}}
+  - {item_id: M09, name: 鯛魚片,     type: 主餐, price: 200, share: 0.06, temp_beta: 0.0,    bom: {I15: 0.15}}
+  - {item_id: M10, name: 綜合海鮮盤, type: 主餐, price: 380, share: 0.09, temp_beta: 0.015,  bom: {I13: 0.08, I14: 0.10, I15: 0.06, I16: 0.06}}
+  - {item_id: S01, name: 高麗菜,     type: 自助吧, price: 0, per_cover: 1.00, weekend: 1.0,  bom: {I17: 0.1}}
+  - {item_id: S02, name: 大白菜,     type: 自助吧, price: 0, per_cover: 0.60, weekend: 1.0,  bom: {I18: 0.1}}
+  - {item_id: S03, name: 茼蒿,       type: 自助吧, price: 0, per_cover: 0.40, weekend: 1.0,  temp_beta: -0.030, bom: {I19: 0.1}}
+  - {item_id: S04, name: 青江菜,     type: 自助吧, price: 0, per_cover: 0.40, weekend: 1.0,  bom: {I20: 0.1}}
+  - {item_id: S05, name: 金針菇,     type: 自助吧, price: 0, per_cover: 0.50, weekend: 1.0,  bom: {I21: 0.1}}
+  - {item_id: S06, name: 香菇,       type: 自助吧, price: 0, per_cover: 0.25, weekend: 1.0,  bom: {I22: 0.1}}
+  - {item_id: S07, name: 杏鮑菇,     type: 自助吧, price: 0, per_cover: 0.30, weekend: 1.0,  bom: {I23: 0.1}}
+  - {item_id: S08, name: 玉米,       type: 自助吧, price: 0, per_cover: 0.50, weekend: 1.1,  bom: {I24: 0.1}}
+  - {item_id: S09, name: 魚餃,       type: 自助吧, price: 0, per_cover: 0.40, weekend: 1.15, bom: {I25: 0.05}}
+  - {item_id: S10, name: 蛋餃,       type: 自助吧, price: 0, per_cover: 0.40, weekend: 1.15, bom: {I26: 0.05}}
+  - {item_id: S11, name: 貢丸,       type: 自助吧, price: 0, per_cover: 0.50, weekend: 1.15, bom: {I27: 0.05}}
+  - {item_id: S12, name: 蟹肉棒,     type: 自助吧, price: 0, per_cover: 0.35, weekend: 1.15, bom: {I28: 0.05}}
+  - {item_id: S13, name: 魚板,       type: 自助吧, price: 0, per_cover: 0.30, weekend: 1.15, bom: {I29: 0.05}}
+  - {item_id: S14, name: 甜不辣,     type: 自助吧, price: 0, per_cover: 0.30, weekend: 1.15, bom: {I30: 0.05}}
+  - {item_id: S15, name: 板豆腐,     type: 自助吧, price: 0, per_cover: 0.40, weekend: 1.0,  bom: {I31: 0.1}}
+  - {item_id: S16, name: 凍豆腐,     type: 自助吧, price: 0, per_cover: 0.30, weekend: 1.0,  bom: {I32: 0.05}}
+  - {item_id: S17, name: 豆皮,       type: 自助吧, price: 0, per_cover: 0.30, weekend: 1.0,  bom: {I33: 0.03}}
+  - {item_id: S18, name: 王子麵,     type: 自助吧, price: 0, per_cover: 0.35, weekend: 1.15, bom: {I34: 1}}
+  - {item_id: S19, name: 冬粉,       type: 自助吧, price: 0, per_cover: 0.20, weekend: 1.15, bom: {I35: 0.04}}
+  - {item_id: S20, name: 烏龍麵,     type: 自助吧, price: 0, per_cover: 0.25, weekend: 1.15, bom: {I36: 0.15}}
+bar_noise_sigma: 0.10
+
+# ---------- 叫貨與備料 ----------
+ordering:
+  experience_factor: 1.1               # 經驗法：上週同一天 × 1.1
+  k_grid: [0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]   # 安全庫存倍數掃描範圍
+prep:
+  buffer_min: 0.05                     # 備料緩衝比例下限／上限
+  buffer_max: 0.30
+  broth_l_per_pot: 1.2                 # 每鍋湯底公升數
+  bucket_l: 20                         # 一桶湯
